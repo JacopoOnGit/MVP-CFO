@@ -1,0 +1,37 @@
+# CHANGELOG.yaml — v0.1→v0.4. AI-FIRST. Token budget: ~300.
+
+- v: "0.4.0"
+  d: "2026-05-13"
+  added: [AI Chatbot CFO (DeepSeek,12 tools,inline charts),
+          Payment cycle (DSO/DPO/CCC, payment_cycle.py),
+          Budget Annuale (auto-generate, BvA, P&L),
+          giorni_dilazione on Clienti, giorni_pagamento on Fornitori,
+          "@st.cache_data on 4 pages (TTL 5min-1h)",
+          "Lazy-load tabs (st.radio) in Anagrafiche + Commesse",
+          "Password gate (MVP_CFO_PASSWORD)",
+          "Bind 127.0.0.1 (localhost only)",
+          "Prompt injection guard + input sanitizer",
+          "html.escape on dynamic data",
+          ".ai/ documentation system (4 YAML files)"]
+  fixed: ["session reuse after close (CRITICAL)",
+          "init_db() from direct page (CRITICAL)",
+          "UnboundLocalError from local import (CRITICAL)",
+          "StopIteration in Preventivi",
+          "None propagation from margine_sicurezza",
+          "budget_vs_actual using ore_stimate→ore_effettive",
+          "dead code in Dashboard"]
+  removed: ["06_analisi.py→Chatbot", "Home hero→redirect", "dead Decimal import"]
+  sec: "66/80 (82%)"
+
+- v: "0.3.0"
+  d: "2026-05-11"
+  added: [Budget Annuale page, Dashboard BvA KPI row, Crea cliente al volo]
+  changed: [Form commessa 4 campi essenziali, Pivot budget trimestre+toggle]
+
+- v: "0.2.0"
+  d: "2026-05-10"
+  added: [18 indexes, WAL mode, eager loading, FP&A Analyst skill]
+
+- v: "0.1.0"
+  d: "2026-05-09"
+  added: [Initial release, 9-step costing, EBITDA, break-even, scenario, make-or-buy, demo seed]

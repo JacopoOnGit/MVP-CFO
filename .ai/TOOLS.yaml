@@ -1,0 +1,97 @@
+# TOOLS.yaml — Chatbot CFO Tool Catalog (v0.4.0)
+# AI-FIRST. Machine-parseable. @source references point to exact line numbers.
+# Token budget: ~500. Format: YAML.
+
+version: "0.4.0"
+total_tools: 12
+source_file: services/chatbot.py
+
+tools:
+  # ── Financial KPIs ──
+  - name: get_dashboard_kpis
+    params: {anno: int, mese: int}
+    returns: "EBITDA, ricavi_totali, commesse attive, budget_vs_actual_pct"
+    ui_type: kpi_cards
+    source: "services/chatbot.py:224"
+    example: "Mostrami i KPI di maggio 2025"
+
+  - name: get_budget_vs_actual
+    params: {anno: int, mese: int}
+    returns: "6 categorie con delta € e %, waterfall chart, ebitda_budget vs ebitda_actual"
+    ui_type: waterfall_chart
+    source: "services/chatbot.py:262"
+    example: "Confronta budget e consuntivo di maggio"
+
+  - name: get_conto_economico
+    params: {anno: int}
+    returns: "ricavi, costi_diretti, costi_fissi, costo_pieno, ebitda, ebitda_margin"
+    ui_type: pnl
+    source: "services/chatbot.py:426"
+    example: "Qual è il conto economico previsionale 2025?"
+
+  # ── Risk & Analysis ──
+  - name: get_risk_assessment
+    params: {}
+    returns: "5 rischi con semaforo e azione, giudizio globale, conteggio red/yellow"
+    ui_type: risk_dashboard
+    source: "services/chatbot.py:453"
+    example: "Quali sono i rischi aziendali?"
+
+  - name: get_break_even
+    params: {}
+    returns: "costi_fissi annuali, bep_commesse, bep_fatturato, margine_sicurezza, break-even chart"
+    ui_type: break_even_chart
+    source: "services/chatbot.py:309"
+    example: "Quanto fatturato mi serve per andare a pareggio?"
+
+  - name: run_scenario
+    params: {tipo: "ricavi|materiali|volume|combinato", variazione_pct: float, var_cv_pct: float?, var_cf_pct: float?}
+    returns: "ebitda_originale, ebitda_nuovo, variazione_ebitda, scenario label"
+    ui_type: scenario_result
+    source: "services/chatbot.py:358"
+    example: "Cosa succede se perdo il 20% dei ricavi?"
+
+  # ── Job Orders ──
+  - name: analyze_commessa
+    params: {codice: str}
+    returns: "costo_primo, costo_pieno, prezzo_consigliato, ebitda, margine_contribuzione"
+    ui_type: commessa_detail
+    source: "services/chatbot.py:279"
+    example: "Quanto guadagno con la commessa COM-2025-001?"
+
+  - name: list_commesse
+    params: {stato: "str?"}
+    returns: "lista commesse: codice, cliente, descrizione, stato, ricavo"
+    ui_type: commesse_table
+    source: "services/chatbot.py:432"
+    example: "Quali commesse sono in lavorazione?"
+
+  # ── Costs & Operations ──
+  - name: get_fixed_costs_summary
+    params: {}
+    returns: "totale_mensile, totale_annuale, top 3 categorie con %"
+    ui_type: fixed_costs
+    source: "services/chatbot.py:407"
+    example: "Quanto spendo di costi fissi?"
+
+  - name: get_make_or_buy
+    params: {costo_interno: float, prezzo_fornitore: float, costi_evitabili: "float=0"}
+    returns: "decisione (MAKE/BUY), differenza, costo_interno_netto"
+    ui_type: make_or_buy_result
+    source: "services/chatbot.py:400"
+    example: "Mi conviene produrre internamente a 5000€ o comprare a 4500€?"
+
+  # ── Cash & Payments ──
+  - name: get_payment_cycle
+    params: {}
+    returns: "DSO, DPO, CCC, fabbisogno_circolante, dettaglio_clienti, dettaglio_fornitori, payment_cycle_chart"
+    ui_type: payment_cycle
+    source: "services/chatbot.py:530"
+    example: "Quanto tempo ci mettono i clienti a pagarmi?"
+
+  - name: get_cash_flow_summary
+    params: {}
+    returns: "entrate_previste, uscite_materiali, saldo_netto, commesse_attive, ccc_giorni"
+    ui_type: cash_flow
+    source: "services/chatbot.py:552"
+    example: "Qual è la situazione di cassa?"

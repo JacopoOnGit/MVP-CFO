@@ -1,0 +1,12 @@
+[theme]
+primaryColor = "#f6851f"
+backgroundColor = "#f0f2f6"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#1a2332"
+font = "sans serif"
+
+[server]
+headless = true
+# Security: bind to localhost only — prevents LAN access to financial data
+address = "127.0.0.1"
+port = 8501

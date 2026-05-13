@@ -1,0 +1,66 @@
+# MANIFEST.yaml — AI Agent Entry Point (v0.4.0). LOAD FIRST. Token budget: ~600.
+
+project: {name: "MVP CFO", v: "0.4.0", date: "2026-05-13", lang: "Python3.9", ai: "DeepSeek/OpenAI-SDK"}
+stack: {ui: Streamlit1.32, orm: SQLAlchemy2.0, db: SQLite/WAL, charts: Plotly5.18, config: python-dotenv, test: pytest8}
+entry: "app.py → redirects to pages/01_dashboard.py"
+
+arch:
+  app: "Entry → auth gate → seed DB → redirect to dashboard"
+  pages: "7 Streamlit pages (01-05, 07-08). Auto-discovered from pages/ folder"
+  services: "7 pure-Python modules. No Streamlit dependency. Return dicts."
+  database: "models.py(11 tables,18 indexes) + connection.py(WAL,StaticPool) + seed.py"
+  ai_docs: ".ai/ (4 YAML files, agent-parseable)"
+
+files:
+  pages: {dashboard: "01_dashboard.py: KPI, Budget vs Actual, EBITDA charts",
+          anagrafiche: "02_anagrafiche.py: CRUD 5 entities",
+          costi_fissi: "03_costi_fissi.py: Fixed costs management",
+          commesse: "04_commesse.py: Job orders + cost lines",
+          preventivi: "05_preventivi.py: Pricing + Excel export",
+          budget: "07_budget.py: Annual budget + BvA",
+          chatbot: "08_chatbot.py: AI CFO, 12 tools, inline charts"}
+  services: {costing: "costing.py: 9-step job costing",
+             ebitda: "ebitda.py: EBITDA per-job + company-wide",
+             breakeven: "breakeven.py: BEP units/revenue, margin of safety",
+             scenarios: "scenarios.py: What-if (ricavi/materiali/volume/combinato)",
+             budget: "budget.py: Budget creation + comparison",
+             payment_cycle: "payment_cycle.py: DSO/DPO/CCC/working capital",
+             chatbot: "chatbot.py: System prompt, 12 tools, DeepSeek calling loop"}
+  db: {models: "models.py: 11 tables, 18 indexes",
+       connection: "connection.py: Engine, WAL mode, session factory",
+       seed: "seed.py: Demo data (4 clients, 5 suppliers, 4 commesse)"}
+
+rules:
+  do:
+    - "with get_session() as s: for reads"
+    - "selectinload() for eager loading"
+    - "@st.cache_data(ttl=...) on DB query wrappers → return dict"
+    - ".clear() cache on CRUD"
+    - "widget keys: prefix with page name"
+    - "st.container(border=True) for grouping"
+    - "ALL CSS in style.py"
+    - "code=EN, UI=IT"
+  never:
+    - "NEVER import inside function body (UnboundLocalError)"
+    - "NEVER raw SQL (100% ORM)"
+    - "NEVER cache SQLAlchemy session (cache dict result)"
+    - "NEVER st.rerun() in loop"
+    - "NEVER same widget key across pages"
+    - "NEVER ORM objects in @st.cache_data return"
+    - "NEVER unsafe_allow_html=True with user data without html.escape()"
+
+cache_ttl: {master_data: 3600, kpis: 300, budget: 600, fixed_costs: 600, chatbot: 0}
+
+sec: {api_key: ".env (gitignored,600)", password: "MVP_CFO_PASSWORD in .env", bind: "127.0.0.1:8501", html: "escape() on dynamic data", injection: "guard in system prompt + input sanitizer"}
+
+nav:
+  tools: ".ai/TOOLS.yaml (12 tools, params, returns, UI types)"
+  schema: ".ai/SCHEMA.yaml (11 tables, 18 indexes, ER)"
+  changelog: ".ai/CHANGELOG.yaml"
+  conventions: "CONVENTIONS.md (DO/NEVER rules)"
+  user_guide: "USER_GUIDE.md (Marco, IT)"
+
+add:
+  tool: "TOOLS.yaml pattern → chatbot.py:_execute_tool → 08_chatbot.py:_render_tool_result"
+  page: "pages/XX_name.py with main() + inject_css() → auto-discovered"
+  table: "models.py → delete db → SCHEMA.yaml updated"

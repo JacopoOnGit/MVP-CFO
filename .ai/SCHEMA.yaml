@@ -1,0 +1,72 @@
+# SCHEMA.yaml — DB Schema (v0.4.0). AI-FIRST. Token budget: ~800.
+# Constraints legend: PK=PrimaryKey, NN=NotNull, UQ=Unique, FK(tbl)=ForeignKey
+# Source: database/models.py
+
+v: "0.4.0"
+engine: SQLite/WAL
+orm: SQLAlchemy2.0
+tables: 11
+indexes: 18
+
+T:
+  clienti: {src: "database/models.py:20"}
+    c: [id:INT.PK, nome:V200.NN, partita_iva:V16.UQ.IX, indirizzo:V300, telefono:V50, email:V200, note:TEXT, giorni_dilazione:INT.60, created_at:DT.utc]
+    r: {commesse:1-N.commesse.cliente}
+    x: [ix_clienti_partita_iva(partita_iva)]
+
+  fornitori: {src: "database/models.py:39"}
+    c: [id:INT.PK, nome:V200.NN, partita_iva:V16, categoria:V50.NN.IX, telefono:V50, email:V200, note:TEXT, giorni_pagamento:INT.60]
+    r: {materiali:1-N.materiali.fornitore}
+    x: [ix_fornitori_categoria(categoria)]
+
+  materiali: {src: "database/models.py:57"}
+    c: [id:INT.PK, nome:V200.NN, tipo:V50.NN.IX, unita_misura:V20.NN.kg, costo_unitario:F.NN.0, fornitore_id:INT.FK(fornitori).IX, spreco_percentuale_default:F.4, updated_at:DT.utc.upd]
+    r: {fornitore:N-1.fornitori.materiali}
+    x: [ix_materiali_tipo(tipo), ix_materiali_fornitore_id(fornitore_id)]
+
+  macchinari: {src: "database/models.py:76"}
+    c: [id:INT.PK, nome:V200.NN, tipo_cnc:V50.NN, costo_acquisto:F.0, anni_ammortamento:INT.10, potenza_kw:F.10, costo_manutenzione_annuo:F.0, costo_utensili_annuo:F.0, ore_anno_stimate:INT.1800, tariffa_oraria_calcolata:F.0]
+
+  risorse_umane: {src: "database/models.py:114"}
+    c: [id:INT.PK, nome:V200.NN, ruolo:V50.NN, costo_orario_azienda:F.NN.25, ore_lavorative_anno:INT.1760]
+
+  costi_fissi: {src: "database/models.py:98"}
+    c: [id:INT.PK, descrizione:V300.NN, categoria:V100.NN.IX, importo_mensile:F.NN.0, data_inizio:D.today, data_fine:D?, recurring:B.true.IX]
+    x: [ix_costi_fissi_categoria(categoria), ix_costi_fissi_recurring(recurring)]
+
+  commesse: {src: "database/models.py:140"}
+    c: [id:INT.PK, codice:V50.UQ.NN, cliente_id:INT.FK(clienti).NN.IX, descrizione:V500, data_creazione:D.today.IX, data_consegna_prevista:D, data_consegna_effettiva:D.IX, stato:V30.Preventivo.IX, ricavo_effettivo:F.0.IX, markup_percentuale:F.25, note:TEXT]
+    r: {cliente:N-1.clienti.commesse, righe:1-N.commessa_righe.commessa.cascade, macchinari:1-N.commessa_macchinario.commessa.cascade, manodopera:1-N.commessa_manodopera.commessa.cascade}
+    x: [ix_commesse_cliente_id(cliente_id), ix_commesse_stato(stato), ix_commesse_data_consegna_effettiva(data_consegna_effettiva), ix_commesse_ricavo_effettivo(ricavo_effettivo), ix_commesse_data_creazione(data_creazione)]
+
+  commessa_righe: {src: "database/models.py:161"}
+    c: [id:INT.PK, commessa_id:INT.FK(commesse).NN.IX, tipo_riga:V30.NN.IX, descrizione:V300, quantita:F.1, unita_misura:V20.kg, costo_unitario:F.0, costo_totale:F.0, materiale_id:INT.FK(materiali)?.IX, macchinario_id:INT.FK(macchinari)?, fornitore_id:INT.FK(fornitori)?]
+    r: {commessa:N-1.commesse.righe}
+    x: [ix_commessa_righe_commessa_id(commessa_id), ix_commessa_righe_tipo_riga(tipo_riga), ix_commessa_righe_materiale_id(materiale_id)]
+
+  commessa_macchinario: {src: "database/models.py:179"}
+    c: [id:INT.PK, commessa_id:INT.FK(commesse).NN.IX, macchinario_id:INT.FK(macchinari).NN.IX, ore_stimate:F.0, ore_effettive:F.0]
+    r: {commessa:N-1.commesse.macchinari, macchinario:N-1.macchinari}
+    x: [ix_commessa_macchinario_commessa_id(commessa_id), ix_commessa_macchinario_macchinario_id(macchinario_id)]
+
+  commessa_manodopera: {src: "database/models.py:196"}
+    c: [id:INT.PK, commessa_id:INT.FK(commesse).NN.IX, risorsa_id:INT.FK(risorse_umane).NN.IX, ore_stimate:F.0, ore_effettive:F.0]
+    r: {commessa:N-1.commesse.manodopera, risorsa:N-1.risorse_umane}
+    x: [ix_commessa_manodopera_commessa_id(commessa_id), ix_commessa_manodopera_risorsa_id(risorsa_id)]
+
+  budget: {src: "database/models.py:219"}
+    c: [id:INT.PK, anno:INT.NN.IX, mese:INT?.IX, voce:V200.NN, categoria:V50.NN.IX, importo_budget:F.NN.0, nota:TEXT, created_at:DT.utc]
+    x: [ix_budget_anno_mese(anno,mese), ix_budget_categoria(categoria)]
+
+ER: |
+  clienti ──< commesse ──< commessa_righe
+  fornitori ──< materiali
+  commesse ──< commessa_macchinario >── macchinari
+  commesse ──< commessa_manodopera >── risorse_umane
+
+decisions:
+  - "Float for currency (<10K tx). Prod: use Numeric(10,2)"
+  - "WAL mode + foreign_keys=ON at connect"
+  - "selectinload() on all list queries (no N+1)"
+  - "cascade delete on commessa children"
+  - "init_db() auto-runs on import database.connection"
